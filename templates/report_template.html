@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <!-- Plotly.js CDN（不嵌入库文件，减小报告体积） -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "Microsoft YaHei", "SimHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background: #f5f7fa;
+        }
+        .container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+
+        /* 封面 */
+        .cover {
+            background: linear-gradient(135deg, #4E79A7 0%, #76B7B2 100%);
+            color: white;
+            padding: 80px 60px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 8px 32px rgba(78, 121, 167, 0.3);
+        }
+        .cover h1 { font-size: 2.5em; margin-bottom: 16px; letter-spacing: 2px; }
+        .cover .subtitle { font-size: 1.1em; opacity: 0.9; }
+        .cover .meta { margin-top: 30px; font-size: 0.9em; opacity: 0.8; }
+
+        /* 章节 */
+        .section {
+            background: white;
+            padding: 36px 40px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+        .section h2 {
+            font-size: 1.5em;
+            color: #4E79A7;
+            border-left: 5px solid #4E79A7;
+            padding-left: 16px;
+            margin-bottom: 20px;
+        }
+        .section h3 {
+            font-size: 1.15em;
+            color: #555;
+            margin: 20px 0 10px;
+        }
+
+        /* 数据概览卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #f0f5ff;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-card .value { font-size: 1.8em; font-weight: bold; color: #4E79A7; }
+        .stat-card .label { font-size: 0.85em; color: #666; margin-top: 4px; }
+
+        /* 表格 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.9em;
+        }
+        th {
+            background: #4E79A7;
+            color: white;
+            padding: 10px 14px;
+            text-align: left;
+        }
+        td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #eee;
+        }
+        tr:hover td { background: #f8faff; }
+
+        /* 图表容器 */
+        .chart-container {
+            margin: 24px 0;
+            padding: 12px;
+            background: #fafbfc;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        /* 脚注 */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+            font-size: 0.85em;
+        }
+
+        /* 打印样式 */
+        @media print {
+            body { background: white; }
+            .section { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; }
+            .cover { background: #4E79A7 !important; -webkit-print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 封面 -->
+        <div class="cover">
+            <h1>📊 {{ title }}</h1>
+            <div class="subtitle">{{ subtitle }}</div>
+            <div class="meta">
+                生成时间：{{ generated_at }} | 数据行数：{{ rows }} | 数据列数：{{ cols }}
+            </div>
+        </div>
+
+        <!-- 1. 数据概览 -->
+        <div class="section">
+            <h2>📋 数据概览</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="value">{{ rows }}</div>
+                    <div class="label">数据行数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">{{ cols }}</div>
+                    <div class="label">数据列数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">{{ memory_mb }} MB</div>
+                    <div class="label">内存占用</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">{{ missing_pct }}%</div>
+                    <div class="label">缺失值比例</div>
+                </div>
+            </div>
+
+            <h3>列信息</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>列名</th>
+                        <th>数据类型</th>
+                        <th>缺失数量</th>
+                        <th>唯一值数量</th>
+                        <th>示例值</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for col in columns %}
+                    <tr>
+                        <td><strong>{{ col.name }}</strong></td>
+                        <td>{{ col.dtype }}</td>
+                        <td>{{ col.null_count }} ({{ col.null_pct }}%)</td>
+                        <td>{{ col.unique_count }}</td>
+                        <td>{{ col.sample_values | join(', ') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 2. 分析对话 -->
+        {% if conversation %}
+        <div class="section">
+            <h2>💬 分析过程</h2>
+            {% for item in conversation %}
+                <h3>❓ 用户提问：{{ item.question }}</h3>
+                {% if item.stdout %}
+                <pre style="background:#f8f9fa;padding:16px;border-radius:8px;white-space:pre-wrap;font-size:0.9em;">{{ item.stdout }}</pre>
+                {% endif %}
+                {% if item.error %}
+                <p style="color:#E15759;">⚠️ {{ item.error }}</p>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- 3. 可视化图表 -->
+        {% if charts_html %}
+        <div class="section">
+            <h2>📈 可视化图表</h2>
+            {% for chart in charts_html %}
+            <div class="chart-container">{{ chart | safe }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- 4. 数据表格 -->
+        {% if tables_html %}
+        <div class="section">
+            <h2>📑 分析结果数据</h2>
+            {% for table in tables_html %}
+            <div style="margin:16px 0;">{{ table | safe }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- 5. 结论与建议 -->
+        {% if conclusions %}
+        <div class="section">
+            <h2>🎯 结论与建议</h2>
+            <div style="white-space:pre-wrap;">{{ conclusions }}</div>
+        </div>
+        {% endif %}
+
+        <!-- 脚注 -->
+        <div class="footer">
+            <p>本报告由 <strong>AI 数据分析助手</strong> 自动生成</p>
+            <p>生成时间：{{ generated_at }}</p>
+        </div>
+    </div>
+</body>
+</html>
