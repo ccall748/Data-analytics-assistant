@@ -1,5 +1,6 @@
-# API Key (绝不上传)
+# API Key / Secrets (绝不上传)
 .env
+.streamlit/secrets.toml
 
 # Python
 __pycache__/
@@ -7,9 +8,6 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
-
-# Streamlit
-.streamlit/
 
 # IDE
 .vscode/

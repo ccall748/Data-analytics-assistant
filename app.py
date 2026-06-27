@@ -17,7 +17,7 @@ import pandas as pd
 # 将项目根目录加入 Python 路径
 sys.path.insert(0, str(Path(__file__).parent))
 
-from config import MAX_FILE_SIZE_MB
+from config import MAX_FILE_SIZE_MB, ACCESS_PASSWORD
 from modules.data_loader import load_csv, profile_dataframe, clean_column_names
 from modules.llm_agent import (
     get_llm_provider,
@@ -44,13 +44,14 @@ st.set_page_config(
 
 # ── 初始化 Session State ──────────────────────────────────────
 DEFAULTS = {
-    "df": None,                    # 上传的 DataFrame
-    "profile": None,               # 数据概况
-    "chat_history": [],            # 对话历史 [{"role", "content"}]
-    "analysis_results": [],        # 分析结果 [{"question", "code", "stdout", ...}]
-    "font_ready": False,           # 中文字体是否已配置
-    "file_name": "",               # 上传的文件名
-    "config_expanded": False,      # 设置面板是否展开
+    "df": None,
+    "profile": None,
+    "chat_history": [],
+    "analysis_results": [],
+    "font_ready": False,
+    "file_name": "",
+    "config_expanded": False,
+    "authenticated": not ACCESS_PASSWORD,  # 没设密码则默认已认证
 }
 
 for key, val in DEFAULTS.items():
@@ -70,6 +71,22 @@ def render_sidebar():
     with st.sidebar:
         st.image("https://img.icons8.com/fluency/96/artificial-intelligence.png", width=64)
         st.title("🧠 AI 数据分析助手")
+
+        # ── 密码保护 ──
+        if ACCESS_PASSWORD and not st.session_state.authenticated:
+            st.markdown("---")
+            pwd = st.text_input(
+                "🔐 请输入访问密码",
+                type="password",
+                placeholder="请输入密码",
+            )
+            if pwd == ACCESS_PASSWORD:
+                st.session_state.authenticated = True
+                st.success("✅ 验证通过！")
+                st.rerun()
+            elif pwd:
+                st.error("❌ 密码错误")
+            st.stop()  # 未认证时停止渲染后续内容
 
         st.markdown("---")
 
