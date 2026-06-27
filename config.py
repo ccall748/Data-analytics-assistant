@@ -1,56 +1,43 @@
 """
 AI 数据分析助手 - 全局配置
 
-同时支持本地部署（.env 文件）和 Streamlit Cloud 部署（st.secrets）。
-优先级：st.secrets > .env 文件 > 默认值
+本地部署读取 .env 文件，云端部署由 app.py 在启动时将 st.secrets 注入 os.environ。
 """
 import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# 加载 .env 文件（本地部署时使用，云端部署时 st.secrets 优先）
 load_dotenv()
 
-# 项目根目录
 ROOT_DIR = Path(__file__).parent
 OUTPUT_DIR = ROOT_DIR / "outputs"
 OUTPUT_DIR.mkdir(exist_ok=True)
 
 
-def _config(key: str, default: str = "") -> str:
-    """
-    统一配置读取：先读 Streamlit Cloud secrets，再读 .env，最后用默认值。
-    """
-    try:
-        import streamlit as st
-        val = st.secrets.get(key, "")
-        if val:
-            return val
-    except Exception:
-        pass
+def _env(key: str, default: str = "") -> str:
     return os.getenv(key, default)
 
 
 # ── LLM 配置 ──────────────────────────────────────────
-MODEL_PROVIDER = _config("MODEL_PROVIDER", "openai").lower()
-ANTHROPIC_API_KEY = _config("ANTHROPIC_API_KEY", "")
-OPENAI_API_KEY = _config("OPENAI_API_KEY", "")
+MODEL_PROVIDER = _env("MODEL_PROVIDER", "openai").lower()
+ANTHROPIC_API_KEY = _env("ANTHROPIC_API_KEY", "")
+OPENAI_API_KEY = _env("OPENAI_API_KEY", "")
 
-ANTHROPIC_MODEL = _config("ANTHROPIC_MODEL", "claude-sonnet-4-20250514")
-OPENAI_MODEL = _config("OPENAI_MODEL", "gpt-4o")
-OPENAI_BASE_URL = _config("OPENAI_BASE_URL", "")
+ANTHROPIC_MODEL = _env("ANTHROPIC_MODEL", "claude-sonnet-4-20250514")
+OPENAI_MODEL = _env("OPENAI_MODEL", "gpt-4o")
+OPENAI_BASE_URL = _env("OPENAI_BASE_URL", "")
 
 # ── 访问控制 ──────────────────────────────────────────
-ACCESS_PASSWORD = _config("ACCESS_PASSWORD", "")  # 为空则不启用密码
+ACCESS_PASSWORD = _env("ACCESS_PASSWORD", "")
 
 # ── 文件上传配置 ──────────────────────────────────────
-MAX_FILE_SIZE_MB = int(_config("MAX_FILE_SIZE_MB", "200"))
+MAX_FILE_SIZE_MB = int(_env("MAX_FILE_SIZE_MB", "200"))
 MAX_PREVIEW_ROWS = 100
 MAX_PROFILE_ROWS = 50000
 CHUNK_SIZE = 10000
 
 # ── 代码执行配置 ──────────────────────────────────────
-CODE_TIMEOUT_SECONDS = int(_config("CODE_TIMEOUT_SECONDS", "30"))
+CODE_TIMEOUT_SECONDS = int(_env("CODE_TIMEOUT_SECONDS", "30"))
 MAX_OUTPUT_LENGTH = 5000
 
 ALLOWED_IMPORTS = {

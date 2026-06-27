@@ -7,16 +7,30 @@ AI 数据分析助手 — 主程序入口
 - 可视化图表自动生成
 - 一键导出分析报告
 """
-import sys
-import time
+import sys, os, time
 from pathlib import Path
-
-import streamlit as st
-import pandas as pd
-
-# 将项目根目录加入 Python 路径
 sys.path.insert(0, str(Path(__file__).parent))
 
+import streamlit as st
+
+# ── 页面配置必须在最前面 ───────────────────────────────
+st.set_page_config(
+    page_title="AI 数据分析助手",
+    page_icon="🧠",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# ── 将 Streamlit Cloud Secrets 注入环境变量 ────────────
+# 这样后续导入的 config.py 就能通过 os.getenv 读到云端配置
+try:
+    for key, value in st.secrets.items():
+        os.environ[key] = str(value)
+except Exception:
+    pass  # 本地运行没有 secrets 正常
+
+# ── 延迟导入（确保 secrets 已注入） ─────────────────────
+import pandas as pd
 from config import MAX_FILE_SIZE_MB, ACCESS_PASSWORD
 from modules.data_loader import load_csv, profile_dataframe, clean_column_names
 from modules.llm_agent import (
@@ -32,15 +46,6 @@ from modules.report_generator import (
     save_report,
 )
 from prompts.system_prompt import build_system_prompt
-
-
-# ── 页面配置 ───────────────────────────────────────────────────
-st.set_page_config(
-    page_title="AI 数据分析助手",
-    page_icon="🧠",
-    layout="wide",
-    initial_sidebar_state="expanded",
-)
 
 # ── 初始化 Session State ──────────────────────────────────────
 DEFAULTS = {
