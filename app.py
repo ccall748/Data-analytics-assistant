@@ -47,6 +47,63 @@ from modules.report_generator import (
 )
 from prompts.system_prompt import build_system_prompt
 
+# ── 自定义 CSS（工坊精工 × 玻璃花园） ─────────────────────
+def inject_custom_css():
+    st.markdown("""
+    <style>
+    .stApp { background: #F7F5F3; }
+    [data-testid="stSidebar"] { background: #FFFFFF; border-right: 1px solid #E5E2DF; }
+    .stTabs [data-baseweb="tab-list"] { gap: 0; border-bottom: 1px solid #E5E2DF; }
+    .stTabs [data-baseweb="tab"] {
+        border-radius: 0 !important; border-bottom: 2px solid transparent;
+        color: #6B6B6B; font-weight: 500; padding: 10px 20px; transition: all 0.2s;
+    }
+    .stTabs [data-baseweb="tab"]:hover { color: #1C1C1C; }
+    .stTabs [data-baseweb="tab"][aria-selected="true"] {
+        color: #1C1C1C; border-bottom-color: #C27848 !important; font-weight: 600;
+    }
+    [data-testid="stMetric"] {
+        background: #FFFFFF; padding: 18px 16px; border-top: 3px solid #C27848;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        transition: transform 0.2s cubic-bezier(0.2,0,0,1), box-shadow 0.2s cubic-bezier(0.2,0,0,1);
+    }
+    [data-testid="stMetric"]:hover {
+        transform: translateY(-4px); box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    }
+    [data-testid="stMetricLabel"] {
+        font-size: 0.62rem !important; text-transform: uppercase;
+        letter-spacing: 0.12em; color: #949494 !important;
+    }
+    [data-testid="stMetricValue"] { font-size: 1.6rem !important; font-weight: 600; color: #1C1C1C !important; }
+    [data-testid="stMetricDelta"] { color: #0052CC !important; }
+    .stDataFrame thead th {
+        font-size: 0.65rem !important; text-transform: uppercase;
+        letter-spacing: 0.1em; color: #949494 !important; border-bottom: 1px solid #1C1C1C !important;
+    }
+    .stDataFrame tbody tr:hover td { background: #FAFAF8; }
+    [data-testid="stChatMessage"] { border-radius: 0 !important; }
+    [data-testid="stChatMessage"][data-testid="user-message"] { background: #1C1C1C !important; }
+    [data-testid="stChatMessage"][data-testid="assistant-message"] {
+        background: #FFFFFF !important; border: 1px solid #E5E2DF !important; border-left: 3px solid #C27848 !important;
+    }
+    [data-testid="stChatInput"] textarea { border: 1px solid #E5E2DF !important; border-radius: 0 !important; }
+    .stButton > button {
+        border-radius: 0 !important; background: #1C1C1C !important; color: #fff !important;
+        border: none; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.82rem;
+    }
+    .stButton > button:hover { opacity: 0.85; }
+    [data-testid="stFileUploader"] section {
+        border: 2px dashed #E5E2DF !important; border-radius: 0 !important;
+        transition: border-color 0.2s, transform 0.2s;
+    }
+    [data-testid="stFileUploader"] section:hover { border-color: #C27848 !important; transform: translateY(-2px); }
+    [data-testid="stExpander"] summary { font-weight: 600; color: #6B6B6B; }
+    .stCodeBlock { border-radius: 0 !important; border-left: 3px solid #C27848 !important; }
+    .stAlert { border-radius: 0 !important; border-left: 3px solid #C27848 !important; }
+    </style>
+    """, unsafe_allow_html=True)
+
+
 # ── 初始化 Session State ──────────────────────────────────────
 DEFAULTS = {
     "df": None,
@@ -585,6 +642,7 @@ def _render_empty_state_guide():
 
 # ── 主界面 ─────────────────────────────────────────────────────
 def main():
+    inject_custom_css()
     render_sidebar()
 
     # 主区域标签页

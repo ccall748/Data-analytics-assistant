@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>玻璃花园 - AI 数据分析助手 预览</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F3F0FC;
+    --glass: rgba(255,255,255,0.72);
+    --glass-border: rgba(255,255,255,0.5);
+    --text: #2D2579;
+    --text-secondary: #5C5599;
+    --accent: #6C5CE7;
+    --accent-glow: rgba(108,92,231,0.25);
+    --mint: #00C9A7;
+    --coral: #FF6B6B;
+    --amber: #FFD93D;
+    --radius: 18px;
+    --shadow: 0 4px 24px rgba(108,92,231,0.08), 0 1px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 12px 48px rgba(108,92,231,0.12), 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── 签名元素：渐变光晕球 ──────────────────── */
+  .orb {
+    position: fixed;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 {
+    top: -120px;
+    right: -80px;
+    background: radial-gradient(circle, rgba(108,92,231,0.6), rgba(0,201,167,0.3), transparent);
+    animation: orbFloat 8s ease-in-out infinite;
+  }
+  .orb-2 {
+    bottom: -100px;
+    left: -60px;
+    width: 260px;
+    height: 260px;
+    background: radial-gradient(circle, rgba(255,107,107,0.35), rgba(255,217,61,0.3), transparent);
+    animation: orbFloat 10s ease-in-out infinite reverse;
+  }
+  @keyframes orbFloat {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(20px, -30px) scale(1.08); }
+    66% { transform: translate(-15px, 15px) scale(0.94); }
+  }
+
+  /* ── 布局 ────────────────────────────────── */
+  .app-wrap {
+    display: flex;
+    min-height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── 侧边栏 ──────────────────────────────── */
+  .sidebar {
+    width: 320px;
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid var(--glass-border);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .sidebar .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .sidebar .logo .icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), #8B7CF6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: #fff;
+    box-shadow: 0 4px 16px var(--accent-glow);
+  }
+  .sidebar .upload-zone {
+    background: rgba(108,92,231,0.06);
+    border: 2px dashed rgba(108,92,231,0.25);
+    border-radius: var(--radius);
+    padding: 36px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .sidebar .upload-zone:hover {
+    border-color: var(--accent);
+    background: rgba(108,92,231,0.1);
+  }
+  .sidebar .upload-zone .up-icon {
+    font-size: 2rem;
+    margin-bottom: 8px;
+  }
+  .sidebar .upload-zone .up-text {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  /* ── 主区域 ──────────────────────────────── */
+  .main {
+    flex: 1;
+    padding: 28px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    overflow-y: auto;
+  }
+
+  /* ── 标签导航 ────────────────────────────── */
+  .tabs {
+    display: flex;
+    gap: 8px;
+  }
+  .tab {
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.25s;
+    background: transparent;
+    color: var(--text-secondary);
+  }
+  .tab.active {
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ── 毛玻璃卡片 ──────────────────────────── */
+  .card {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 600;
+    font-size: 1.3rem;
+    margin-bottom: 20px;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  /* ── 统计卡片行 ──────────────────────────── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .stat-card {
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .stat-card .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .stat-card .stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .stat-card .stat-accent {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 0.8rem;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .accent-mint { background: rgba(0,201,167,0.12); color: #00997D; }
+
+  /* ── 表格 ────────────────────────────────── */
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.88rem;
+  }
+  thead th {
+    text-align: left;
+    padding: 12px 16px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 2px solid rgba(108,92,231,0.15);
+  }
+  tbody td {
+    padding: 11px 16px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+  }
+  tbody tr:hover td {
+    background: rgba(108,92,231,0.04);
+  }
+
+  /* ── 按钮 ────────────────────────────────── */
+  .btn {
+    padding: 10px 24px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.25s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 16px var(--accent-glow);
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(108,92,231,0.35);
+  }
+
+  /* ── 聊天气泡 ────────────────────────────── */
+  .chat-area {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .msg {
+    max-width: 85%;
+    padding: 14px 20px;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: var(--accent);
+    color: #fff;
+    border-bottom-right-radius: 6px;
+  }
+  .msg.ai {
+    align-self: flex-start;
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    border-bottom-left-radius: 6px;
+  }
+  .chat-input-wrap {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .chat-input {
+    flex: 1;
+    padding: 14px 20px;
+    border-radius: 30px;
+    border: 2px solid rgba(108,92,231,0.15);
+    font-size: 0.9rem;
+    font-family: inherit;
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    outline: none;
+    transition: border-color 0.25s;
+  }
+  .chat-input:focus {
+    border-color: var(--accent);
+  }
+
+  /* ── 响应式 ──────────────────────────────── */
+  @media (max-width: 900px) {
+    .app-wrap { flex-direction: column; }
+    .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--glass-border); }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .orb { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 签名元素：渐变光晕球 -->
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- 应用外壳 -->
+<div class="app-wrap">
+
+  <!-- 侧边栏 -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="icon">🧠</div>
+      <span>AI 数据分析助手</span>
+    </div>
+
+    <div class="upload-zone">
+      <div class="up-icon">📁</div>
+      <div class="up-text">拖拽或点击上传 CSV 文件</div>
+      <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:4px;">支持 GBK / UTF-8 编码</div>
+    </div>
+
+    <div style="font-size:0.85rem;">
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.04);">
+        <span>📊 行数</span><strong>250 行</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.04);">
+        <span>📋 列数</span><strong>6 列</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.04);">
+        <span>💾 大小</span><strong>0.12 MB</strong>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;">
+        <span>📝 编码</span><strong>UTF-8</strong>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;font-size:0.78rem;color:var(--text-secondary);text-align:center;">
+      ⚡ 由 DeepSeek 提供 AI 分析能力
+    </div>
+  </aside>
+
+  <!-- 主区域 -->
+  <main class="main">
+
+    <!-- 标签导航 -->
+    <div class="tabs">
+      <button class="tab active">📊 数据预览</button>
+      <button class="tab">💬 智能分析</button>
+      <button class="tab">📄 分析报告</button>
+    </div>
+
+    <!-- 统计卡片行 -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">数据行数</div>
+        <div class="stat-value">250</div>
+        <span class="stat-accent accent-mint">完整数据</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">数据列数</div>
+        <div class="stat-value">6</div>
+        <span class="stat-accent accent-mint">含中文</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">缺失值</div>
+        <div class="stat-value">0.13%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">内存占用</div>
+        <div class="stat-value">0.12 MB</div>
+      </div>
+    </div>
+
+    <!-- 数据表格卡片 -->
+    <div class="card">
+      <h2>📋 数据预览</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>产品</th>
+              <th>地区</th>
+              <th>销售额</th>
+              <th>销量</th>
+              <th>单价</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>2024-01-07</td><td>笔记本电脑</td><td>武汉</td><td>124,879</td><td>61</td><td>2,047.19</td></tr>
+            <tr><td>2024-01-07</td><td>手机</td><td>成都</td><td>173,266</td><td>75</td><td>2,310.21</td></tr>
+            <tr><td>2024-01-07</td><td>智能手表</td><td>上海</td><td>21,023</td><td>3</td><td>7,007.67</td></tr>
+            <tr><td>2024-01-14</td><td>平板电脑</td><td>北京</td><td>89,450</td><td>42</td><td>2,129.76</td></tr>
+            <tr><td>2024-01-14</td><td>显示器</td><td>深圳</td><td>156,300</td><td>28</td><td>5,582.14</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 对话示意 -->
+    <div class="card">
+      <h2>💬 智能分析对话</h2>
+      <div class="chat-area">
+        <div class="msg user">各产品的总销售额排名是什么？</div>
+        <div class="msg ai">
+          分析结果：<br><br>
+          🥇 <strong>手机</strong> — 总销售额 ¥2,180,920<br>
+          🥈 <strong>显示器</strong> — 总销售额 ¥1,936,400<br>
+          🥉 <strong>笔记本电脑</strong> — 总销售额 ¥1,752,300<br><br>
+          手机以 218 万领先，占总销售额的 24%。
+        </div>
+      </div>
+      <div class="chat-input-wrap">
+        <input class="chat-input" type="text" placeholder="输入你的分析问题，例如：显示销售额前10的产品...">
+        <button class="btn btn-primary">发送</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+</body>
+</html>

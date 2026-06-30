@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 数据分析助手 — 工坊精工 预览</title>
+<style>
+  :root {
+    --bg:        #F7F5F3;
+    --card:      #FFFFFF;
+    --text:      #1C1C1C;
+    --text-sub:  #6B6B6B;
+    --text-muted:#949494;
+    --copper:    #C27848;
+    --blue:      #0052CC;
+    --blue-bg:   #E8F1FB;
+    --line:      #E5E2DF;
+    --radius:    0px;
+    --mono:      'SF Mono', 'Cascadia Code', 'Consolas', monospace;
+    --sans:      -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+  }
+
+  /* ═══════════════ LAYOUT ═══════════════ */
+  .app { display:flex; min-height:100vh; }
+
+  /* ═══════════════ SIDEBAR ═══════════════ */
+  .sidebar {
+    width: 300px;
+    background: var(--card);
+    border-right: 1px solid var(--line);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .sidebar .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .sidebar .brand .mark {
+    width: 32px; height: 32px;
+    background: var(--text);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .sidebar .divider {
+    height: 1px;
+    background: var(--line);
+    margin: 0;
+  }
+  .sidebar .section-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  /* upload zone */
+  .sidebar .upload {
+    border: 2px dashed var(--line);
+    padding: 28px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .sidebar .upload:hover { border-color: var(--copper); }
+  .sidebar .upload .icon { font-size:1.6rem; margin-bottom:8px; opacity:0.6; }
+  .sidebar .upload .txt  { font-size:0.82rem; color:var(--text-sub); }
+
+  /* file info rows */
+  .sidebar .info-table { width:100%; border-collapse:collapse; }
+  .sidebar .info-table td {
+    padding: 7px 0;
+    font-size: 0.8rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .sidebar .info-table td:first-child { color: var(--text-muted); width: 80px; }
+  .sidebar .info-table td:last-child  { text-align:right; font-weight:500; }
+
+  .sidebar .footer-note {
+    margin-top: auto;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  /* ═══════════════ MAIN ═══════════════ */
+  .main {
+    flex:1;
+    padding: 32px 40px;
+    display:flex;
+    flex-direction:column;
+    gap: 28px;
+    overflow-y: auto;
+  }
+
+  /* ═══════════════ TABS ═══════════════ */
+  .tabs { display:flex; gap:0; }
+  .tab {
+    padding: 9px 20px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .tab.active {
+    color: var(--text);
+    border-bottom-color: var(--copper);
+    font-weight: 600;
+  }
+
+  /* ═══════════════ STAT CARDS ═══════════════ */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+  }
+  .stat-card {
+    background: var(--card);
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .stat-card .label {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .stat-card .value {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1;
+  }
+  .stat-card .sub {
+    font-size: 0.75rem;
+    color: var(--blue);
+    margin-top: 6px;
+  }
+
+  /* ═══════════════ CARDS ═══════════════ */
+  .card {
+    background: var(--card);
+    border-top: 3px solid var(--copper);
+    padding: 28px 30px;
+  }
+  .card h2 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 20px;
+    letter-spacing: 0.01em;
+  }
+
+  /* ═══════════════ TABLE ═══════════════ */
+  .table-wrap { overflow-x:auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  thead th {
+    text-align: left;
+    padding: 10px 14px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--text);
+  }
+  tbody td {
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--text);
+  }
+  tbody tr:hover td {
+    background: #FAFAF8;
+  }
+  tbody td.num {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    text-align: right;
+  }
+
+  /* ═══════════════ CHAT ═══════════════ */
+  .chat-area { display:flex; flex-direction:column; gap:14px; }
+  .msg {
+    max-width: 80%;
+    padding: 14px 18px;
+    font-size: 0.85rem;
+    line-height: 1.65;
+    position: relative;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: var(--text);
+    color: #fff;
+  }
+  .msg.ai {
+    align-self: flex-start;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--copper);
+  }
+  .msg.ai .highlight { color: var(--blue); font-weight:600; }
+
+  .chat-bar {
+    display: flex;
+    gap: 0;
+    margin-top: 4px;
+  }
+  .chat-bar input {
+    flex:1;
+    padding: 14px 18px;
+    font-size: 0.85rem;
+    font-family: var(--sans);
+    border: 1px solid var(--line);
+    border-right: none;
+    outline: none;
+    background: var(--card);
+    letter-spacing: 0.01em;
+  }
+  .chat-bar input:focus { border-color: var(--text); }
+  .chat-bar button {
+    padding: 14px 28px;
+    background: var(--text);
+    color: #fff;
+    border: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition: opacity 0.2s;
+  }
+  .chat-bar button:hover { opacity: 0.85; }
+
+  /* ═══════════════ RESPONSIVE ═══════════════ */
+  @media (max-width: 860px) {
+    .app { flex-direction:column; }
+    .sidebar { width:100%; border-right:none; border-bottom:1px solid var(--line); }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .main { padding:20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ═══════════════ SIDEBAR ═══════════════ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">AI</div>
+      <span>AI 数据分析助手</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <div>
+      <div class="section-label">数据上传</div>
+      <div class="upload">
+        <div class="icon">📁</div>
+        <div class="txt">拖拽或点击上传 CSV 文件</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">文件信息</div>
+      <table class="info-table">
+        <tr><td>文件</td><td>sales_2024.csv</td></tr>
+        <tr><td>行数</td><td>250</td></tr>
+        <tr><td>列数</td><td>6</td></tr>
+        <tr><td>编码</td><td>UTF-8</td></tr>
+        <tr><td>大小</td><td>0.12 MB</td></tr>
+      </table>
+    </div>
+
+    <div>
+      <div class="section-label">AI 提供商</div>
+      <div style="font-size:0.82rem;font-weight:500;">DeepSeek</div>
+      <div style="font-size:0.72rem;color:var(--text-muted);">deepseek-chat</div>
+    </div>
+
+    <div class="footer-note">
+      工坊精工 · Studio Precision
+    </div>
+  </aside>
+
+  <!-- ═══════════════ MAIN ═══════════════ -->
+  <main class="main">
+
+    <div class="tabs">
+      <button class="tab active">数据预览</button>
+      <button class="tab">智能分析</button>
+      <button class="tab">分析报告</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="label">数据行数</div>
+        <div class="value">250</div>
+        <div class="sub">完整数据集</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">数据列数</div>
+        <div class="value">6</div>
+        <div class="sub">含中文列名</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">缺失值比例</div>
+        <div class="value">0.13%</div>
+        <div class="sub">2 个缺失值</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">内存占用</div>
+        <div class="value">0.12</div>
+        <div class="sub">MB</div>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="card">
+      <h2>数据预览 — 前 100 行</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>日期</th>
+              <th>产品</th>
+              <th>地区</th>
+              <th class="num">销售额</th>
+              <th class="num">销量</th>
+              <th class="num">单价</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>2024-01-07</td><td>笔记本电脑</td><td>武汉</td><td class="num">124,879</td><td class="num">61</td><td class="num">2,047.19</td></tr>
+            <tr><td>2024-01-07</td><td>手机</td><td>成都</td><td class="num">173,266</td><td class="num">75</td><td class="num">2,310.21</td></tr>
+            <tr><td>2024-01-07</td><td>智能手表</td><td>上海</td><td class="num">21,023</td><td class="num">3</td><td class="num">7,007.67</td></tr>
+            <tr><td>2024-01-14</td><td>平板电脑</td><td>北京</td><td class="num">89,450</td><td class="num">42</td><td class="num">2,129.76</td></tr>
+            <tr><td>2024-01-14</td><td>显示器</td><td>深圳</td><td class="num">156,300</td><td class="num">28</td><td class="num">5,582.14</td></tr>
+            <tr><td>2024-01-21</td><td>移动硬盘</td><td>杭州</td><td class="num">45,600</td><td class="num">19</td><td class="num">2,400.00</td></tr>
+            <tr><td>2024-01-21</td><td>蓝牙耳机</td><td>广州</td><td class="num">67,820</td><td class="num">52</td><td class="num">1,304.23</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Chat Preview -->
+    <div class="card">
+      <h2>智能分析对话</h2>
+      <div class="chat-area">
+        <div class="msg user">各产品的总销售额排名是什么？</div>
+        <div class="msg ai">
+          分析结果：<br><br>
+          <span class="highlight">手机</span> 以总销售额 <span class="highlight">¥2,180,920</span> 位居第一，<br>
+          <span class="highlight">显示器</span>（¥1,936,400）和 <span class="highlight">笔记本电脑</span>（¥1,752,300）紧随其后。<br><br>
+          手机品类占总销售额的 <span class="highlight">24.1%</span>。
+        </div>
+      </div>
+      <div class="chat-bar" style="margin-top:16px">
+        <input type="text" placeholder="输入分析问题，例如：显示各地区的销售趋势...">
+        <button>发送</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+</body>
+</html>
