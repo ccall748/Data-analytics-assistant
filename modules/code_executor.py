@@ -145,9 +145,15 @@ def validate_code_safety(code: str) -> tuple[bool, str]:
     return True, ""
 
 
-def build_safe_namespace(df: pd.DataFrame) -> dict[str, Any]:
+def build_safe_namespace(
+    dfs: dict[str, pd.DataFrame] | pd.DataFrame,
+) -> dict[str, Any]:
     """
     构建安全的执行命名空间。
+
+    支持单表和多表模式：
+    - 单表：注入 `df` 变量（向后兼容）
+    - 多表：注入 `dfs` 字典 + 独立 `df_表名` 变量
 
     只包含：
     - 安全的 Python 内置函数
@@ -155,6 +161,14 @@ def build_safe_namespace(df: pd.DataFrame) -> dict[str, Any]:
     - 用户的 DataFrame 数据
     - 图表字体辅助函数
     """
+    # ── 归一到 dict 格式 ──
+    if isinstance(dfs, pd.DataFrame):
+        dfs_dict = {"数据": dfs}
+        single_mode = True
+    else:
+        dfs_dict = dfs
+        single_mode = False
+
     # 安全的内置函数白名单
     safe_builtins = {
         "print": print,
@@ -226,7 +240,6 @@ def build_safe_namespace(df: pd.DataFrame) -> dict[str, Any]:
         # 数据处理
         "pd": pd,
         "np": np,
-        "df": df.copy(),  # 使用副本防止直接修改原始数据
         # 可视化
         "px": px,
         "go": go,
@@ -242,6 +255,19 @@ def build_safe_namespace(df: pd.DataFrame) -> dict[str, Any]:
         # 其他
         "warnings": warnings,
     }
+
+    # ── 注入数据变量 ──
+    # 始终提供 dfs 字典
+    namespace["dfs"] = {name: df.copy() for name, df in dfs_dict.items()}
+
+    # 为每张表创建独立变量 df_表名
+    for name, df in dfs_dict.items():
+        namespace[f"df_{name}"] = df.copy()
+
+    # 向后兼容：单表时也提供 df 变量
+    if single_mode:
+        first_name = list(dfs_dict.keys())[0]
+        namespace["df"] = df.copy()
 
     return namespace
 
@@ -264,7 +290,10 @@ def _run_code_in_thread(
         result_holder["done"] = True
 
 
-def execute_code(code: str, df: pd.DataFrame) -> ExecutionResult:
+def execute_code(
+    code: str,
+    dfs: dict[str, pd.DataFrame] | pd.DataFrame,
+) -> ExecutionResult:
     """
     安全执行 LLM 生成的 Python 代码。
 
@@ -276,7 +305,7 @@ def execute_code(code: str, df: pd.DataFrame) -> ExecutionResult:
 
     Args:
         code: 待执行的 Python 代码
-        df: 用户的 DataFrame
+        dfs: 用户的数据表，可以是单个 DataFrame 或 {表名: DataFrame} 字典
 
     Returns:
         ExecutionResult 包含所有输出
@@ -295,7 +324,7 @@ def execute_code(code: str, df: pd.DataFrame) -> ExecutionResult:
     pre_mpl_nums = set(plt.get_fignums())
 
     # 第三步：构建安全命名空间
-    namespace = build_safe_namespace(df)
+    namespace = build_safe_namespace(dfs)
 
     # 第四步：重定向 stdout
     stdout_buffer = io.StringIO()
@@ -360,7 +389,7 @@ def execute_code(code: str, df: pd.DataFrame) -> ExecutionResult:
     # 收集 DataFrame（用户在代码中创建的新 DataFrame）
     dataframes = []
     for key, value in namespace.items():
-        if key.startswith("_") or key == "df":
+        if key.startswith("_") or key == "df" or key == "dfs" or key.startswith("df_"):
             continue
         if isinstance(value, pd.DataFrame) and not value.empty:
             # 添加名称标记

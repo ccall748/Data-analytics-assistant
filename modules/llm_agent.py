@@ -209,8 +209,8 @@ def extract_code_from_response(text: str) -> list[str]:
         for m in matches2:
             m = m.strip()
             # 判断是否像 Python 代码
-            if any(kw in m for kw in ["import ", "df[", "df.", "print(",
-                                        "pd.", "px.", "plt.", "np."]):
+            if any(kw in m for kw in ["import ", "df[", "df.", "dfs[", "df_",
+                                        "print(", "pd.", "px.", "plt.", "np."]):
                 codes.append(m)
 
     return codes

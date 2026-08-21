@@ -105,16 +105,35 @@ def generate_html_report(
             conclusions_parts.append(item["stdout"])
     conclusions = "\n\n".join(conclusions_parts) if conclusions_parts else ""
 
+    # 检测多表模式
+    if "tables" in profile:
+        # 多表：汇总第一张表的信息作为概况
+        first_name = list(profile["tables"].keys())[0]
+        first_profile = profile["tables"][first_name]
+        rows_val = profile.get("total_rows", first_profile["rows"])
+        cols_val = profile.get("total_cols", first_profile["cols"])
+        memory_val = sum(p.get("memory_mb", 0) for p in profile["tables"].values())
+        missing_val = first_profile.get("missing_pct", 0)
+        columns_val = first_profile.get("columns", [])
+        subtitle_base = f"基于 {profile.get('table_count', 1)} 张表、{rows_val} 行数据的自动分析"
+    else:
+        rows_val = profile.get("rows", 0)
+        cols_val = profile.get("cols", 0)
+        memory_val = profile.get("memory_mb", 0)
+        missing_val = profile.get("missing_pct", 0)
+        columns_val = profile.get("columns", [])
+        subtitle_base = f"基于 {rows_val} 行数据的自动分析"
+
     # 渲染模板
     html = template.render(
         title=title,
-        subtitle=subtitle or f"基于 {profile['rows']} 行数据的自动分析",
+        subtitle=subtitle or subtitle_base,
         generated_at=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        rows=profile["rows"],
-        cols=profile["cols"],
-        memory_mb=profile["memory_mb"],
-        missing_pct=profile["missing_pct"],
-        columns=profile["columns"],
+        rows=rows_val,
+        cols=cols_val,
+        memory_mb=memory_val,
+        missing_pct=missing_val,
+        columns=columns_val,
         conversation=conversation,
         charts_html=charts_html,
         tables_html=tables_html,
@@ -136,21 +155,37 @@ def generate_markdown_report(
     lines.append(f"# 📊 {title}")
     lines.append(f"")
     lines.append(f"> 生成时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
-    lines.append(f"> 数据规模：{profile['rows']} 行 × {profile['cols']} 列")
-    lines.append(f"> 缺失值：{profile['missing_pct']}%")
-    lines.append(f"")
 
-    # 数据概览
-    lines.append(f"## 📋 数据概览")
-    lines.append(f"")
-    lines.append(f"| 列名 | 类型 | 缺失数 | 唯一值 |")
-    lines.append(f"|------|------|--------|--------|")
-    for col in profile["columns"]:
-        lines.append(
-            f"| {col['name']} | {col['dtype']} | "
-            f"{col['null_count']} ({col['null_pct']}%) | {col['unique_count']} |"
-        )
-    lines.append(f"")
+    # 检测多表模式
+    if "tables" in profile:
+        lines.append(f"> 数据规模：{profile.get('table_count', 1)} 张表，"
+                      f"共 {profile.get('total_rows', 0)} 行 × {profile.get('total_cols', 0)} 列")
+        lines.append(f"")
+        for table_name, table_profile in profile["tables"].items():
+            lines.append(f"## 📋 {table_name}（{table_profile['rows']} 行 × {table_profile['cols']} 列）")
+            lines.append(f"")
+            lines.append(f"| 列名 | 类型 | 缺失数 | 唯一值 |")
+            lines.append(f"|------|------|--------|--------|")
+            for col in table_profile["columns"]:
+                lines.append(
+                    f"| {col['name']} | {col['dtype']} | "
+                    f"{col['null_count']} ({col['null_pct']}%) | {col['unique_count']} |"
+                )
+            lines.append(f"")
+    else:
+        lines.append(f"> 数据规模：{profile['rows']} 行 × {profile['cols']} 列")
+        lines.append(f"> 缺失值：{profile['missing_pct']}%")
+        lines.append(f"")
+        lines.append(f"## 📋 数据概览")
+        lines.append(f"")
+        lines.append(f"| 列名 | 类型 | 缺失数 | 唯一值 |")
+        lines.append(f"|------|------|--------|--------|")
+        for col in profile["columns"]:
+            lines.append(
+                f"| {col['name']} | {col['dtype']} | "
+                f"{col['null_count']} ({col['null_pct']}%) | {col['unique_count']} |"
+            )
+        lines.append(f"")
 
     # 分析过程
     for i, item in enumerate(conversation, 1):

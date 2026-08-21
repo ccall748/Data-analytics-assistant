@@ -211,15 +211,194 @@ def get_column_examples(df: pd.DataFrame, col: str, n: int = 5) -> list:
 
 def clean_column_names(df: pd.DataFrame) -> pd.DataFrame:
     """
-    清理列名：去除 BOM 字符、首尾空格、特殊字符。
-    这会修改 DataFrame 的列名，使其更适合处理。
+    清理列名：去除 BOM 字符、首尾空格、星号前缀、特殊字符。
+    许多 ERP/管理系统导出数据时列名带 * 前缀（如 *产品名称），
+    这些前缀对分析没有意义且会导致 LLM 生成代码时列名不匹配。
     """
     new_columns = {}
     for col in df.columns:
         new_name = str(col).strip()
         # 去除 BOM 字符
         new_name = new_name.replace("﻿", "")
+        # 去除星号前缀（常见于 ERP 导出）
+        new_name = new_name.lstrip("*")
         # 去除首尾引号
-        new_name = new_name.strip('\'"')
+        new_name = new_name.strip("'\"")
         new_columns[col] = new_name
     return df.rename(columns=new_columns)
+
+
+def load_excel(
+    file_bytes: bytes,
+    sheet_name: str | int | None = 0,
+) -> pd.DataFrame:
+    """
+    加载 Excel 文件（.xlsx / .xls）为 DataFrame。
+
+    使用 openpyxl 引擎，支持 .xlsx 格式。
+    默认读取第一个 Sheet。
+
+    Args:
+        file_bytes: Excel 文件字节数据
+        sheet_name: Sheet 名称或索引（0=第一个），None=所有 Sheet
+
+    Returns:
+        pandas DataFrame（单 Sheet）或 dict[str, DataFrame]（多 Sheet）
+
+    Raises:
+        ValueError: 无法解析文件时抛出
+    """
+    from config import MAX_FILE_SIZE_MB
+
+    # 文件大小检查
+    file_size_mb = len(file_bytes) / (1024 * 1024)
+    if file_size_mb > MAX_FILE_SIZE_MB:
+        raise ValueError(
+            f"文件大小 ({file_size_mb:.1f} MB) 超过限制 ({MAX_FILE_SIZE_MB} MB)。\n"
+            f"请上传较小的文件，或对数据进行采样后再上传。"
+        )
+
+    # 获取所有 Sheet 名
+    try:
+        xl = pd.ExcelFile(io.BytesIO(file_bytes), engine="openpyxl")
+        available_sheets = xl.sheet_names
+    except Exception as e:
+        raise ValueError(
+            f"无法解析此 Excel 文件。\n错误：{e}\n"
+            f"请确认文件是否为有效的 .xlsx 格式。"
+        )
+
+    if sheet_name is None:
+        # 读取所有 Sheet
+        result = {}
+        for name in available_sheets:
+            df = pd.read_excel(xl, sheet_name=name)
+            df.attrs["encoding"] = "xlsx"
+            df.attrs["sheet_name"] = name
+            result[name] = df
+        return result
+
+    # 读取指定 Sheet
+    df = pd.read_excel(xl, sheet_name=sheet_name)
+    df.attrs["encoding"] = "xlsx"
+    df.attrs["sheet_name"] = available_sheets[sheet_name] if isinstance(sheet_name, int) else sheet_name
+    return df
+
+
+def load_file(
+    file_bytes: bytes,
+    filename: str,
+    encoding: str | None = None,
+) -> pd.DataFrame:
+    """
+    统一的文件加载入口，根据扩展名自动选择 CSV 或 Excel 加载器。
+
+    Args:
+        file_bytes: 文件字节数据
+        filename: 原始文件名（用于判断扩展名）
+        encoding: CSV 编码（仅 CSV 模式生效）
+
+    Returns:
+        pandas DataFrame
+
+    Raises:
+        ValueError: 不支持的文件格式或解析失败
+    """
+    ext = Path(filename).suffix.lower()
+    if ext in (".xlsx", ".xls"):
+        return load_excel(file_bytes)
+    else:
+        # 默认走 CSV 路径（.csv, .txt, .tsv 等）
+        return load_csv(file_bytes, encoding=encoding)
+
+
+def suggest_join_keys(dfs: dict[str, pd.DataFrame]) -> list[dict]:
+    """
+    自动检测表之间的潜在关联键（JOIN key）。
+
+    算法：
+    1. 枚举所有表对
+    2. 找到同名列
+    3. 计算值交集占比 = 交集大小 / 较小集合大小
+    4. 超过 30% 标记为潜在关联键
+
+    Args:
+        dfs: {表名: DataFrame} 字典
+
+    Returns:
+        [{"table1": "客户表", "table2": "订单表",
+          "key": "customer_id", "overlap_pct": 0.85}, ...]
+    """
+    suggestions = []
+    names = list(dfs.keys())
+
+    for i in range(len(names)):
+        for j in range(i + 1, len(names)):
+            name1, name2 = names[i], names[j]
+            df1, df2 = dfs[name1], dfs[name2]
+
+            # 找出同名列
+            common_cols = set(df1.columns) & set(df2.columns)
+            for col in common_cols:
+                # 跳过明显不是关联键的列（全部为空或类型不匹配）
+                try:
+                    vals1 = set(df1[col].dropna().astype(str))
+                    vals2 = set(df2[col].dropna().astype(str))
+                except Exception:
+                    continue
+
+                if not vals1 or not vals2:
+                    continue
+
+                intersection = vals1 & vals2
+                smaller = min(len(vals1), len(vals2))
+                overlap_pct = len(intersection) / smaller if smaller > 0 else 0
+
+                # 重合度 > 30% 视为潜在关联键
+                if overlap_pct >= 0.3:
+                    suggestions.append({
+                        "table1": name1,
+                        "table2": name2,
+                        "key": col,
+                        "overlap_pct": round(overlap_pct, 4),
+                        "shared_values": min(len(intersection), 5),
+                    })
+
+    # 按重合度降序
+    suggestions.sort(key=lambda s: s["overlap_pct"], reverse=True)
+    return suggestions
+
+
+def profile_multi_dataframe(dfs: dict[str, pd.DataFrame]) -> dict:
+    """
+    生成多表数据概况。
+
+    Args:
+        dfs: {表名: DataFrame} 字典
+
+    Returns:
+        {
+            "tables": {表名: {...profile...}, ...},
+            "total_rows": 所有表行数之和,
+            "total_cols": 所有表列数之和,
+            "table_count": 表数量,
+            "table_names": [表名列表],
+        }
+    """
+    tables = {}
+    total_rows = 0
+    total_cols = 0
+
+    for name, df in dfs.items():
+        profile = profile_dataframe(df)
+        tables[name] = profile
+        total_rows += profile["rows"]
+        total_cols += profile["cols"]
+
+    return {
+        "tables": tables,
+        "total_rows": total_rows,
+        "total_cols": total_cols,
+        "table_count": len(dfs),
+        "table_names": list(dfs.keys()),
+    }

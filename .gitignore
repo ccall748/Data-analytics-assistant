@@ -18,9 +18,15 @@ outputs/*.html
 outputs/*.md
 outputs/*.png
 
-# 测试数据
+# 打包产物
+release/
+
+# 设计稿/截图
+preview_*.html
+screenshot_*.png
+
+# 测试数据（仅忽略样例数据 CSV，pytest 测试文件位于 tests/ 目录应纳入版本控制）
 test_*.csv
-test_*.py
 
 # OS
 .DS_Store

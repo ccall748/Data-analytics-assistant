@@ -69,10 +69,23 @@ CHINESE_FONT_CANDIDATES = [
 ]
 
 CHART_COLORS = [
-    "#4E79A7", "#F28E2B", "#E15759", "#76B7B2",
-    "#59A14F", "#EDC948", "#B07AA1", "#FF9DA7",
-    "#9C755F", "#BAB0AC",
+    "#4F3CC5", "#10987A", "#D97706", "#4B8BBE",
+    "#E0557A", "#8B6F47", "#6C8EBF", "#82B366",
+    "#B85450", "#9673A6",
 ]
+
+# ── 数据体检配置 ──────────────────────────────────────
+# 上传数据后自动运行的本地分析引擎参数
+HEALTH_CHECK = {
+    "outlier_method": "iqr",         # iqr | zscore
+    "outlier_threshold": 1.5,        # IQR 倍数（>1.5 为异常，>3.0 为极端异常）
+    "correlation_threshold": 0.7,    # 高相关阈值（|r| > 此值被标记）
+    "missing_high_threshold": 0.3,   # 高缺失率阈值（>30% 列为严重缺失）
+    "imbalance_threshold": 0.8,      # 类别失衡阈值（最大类占比 >80%）
+    "skewness_threshold": 1.0,       # 偏度阈值（|skew| > 1.0 标记为偏态）
+    "max_outlier_columns": 20,       # 异常值检测最多分析的列数（保护大宽表性能）
+    "max_correlation_pairs": 10,     # 高相关对最多返回数
+}
 
 # ── 报告配置 ──────────────────────────────────────────
 REPORT_TEMPLATE_DIR = ROOT_DIR / "templates"
