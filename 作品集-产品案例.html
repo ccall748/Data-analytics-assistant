@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 数据分析助手 · 产品案例</title>
+<style>
+  :root {
+    --accent: #4F3CC5;
+    --accent-soft: #EBE9F9;
+    --text: #1A1A1E;
+    --text-secondary: #5F6169;
+    --text-muted: #91939B;
+    --border: #E4E2E0;
+    --positive: #10987A;
+  }
+
+  @page {
+    size: A4;
+    margin: 18mm 16mm;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    color: var(--text);
+    font-size: 11pt;
+    line-height: 1.75;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ── 封面头 ── */
+  .cover {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+  }
+  .cover .kicker {
+    font-size: 9pt;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .cover h1 {
+    font-size: 26pt;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+  .cover .tagline {
+    font-size: 12pt;
+    color: var(--text-secondary);
+  }
+  .demo-box {
+    display: inline-block;
+    margin-top: 16px;
+    background: var(--accent-soft);
+    border: 1px solid #dcd7f5;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 10pt;
+  }
+  .demo-box .label { font-weight: 600; color: var(--accent); }
+  .demo-box a { color: var(--accent); text-decoration: none; word-break: break-all; }
+  .demo-box a:hover { text-decoration: underline; }
+
+  /* ── 章节 ── */
+  section { margin-bottom: 26px; page-break-inside: avoid; }
+  h2 {
+    font-size: 14pt;
+    font-weight: 700;
+    color: var(--text);
+    padding-left: 12px;
+    border-left: 4px solid var(--accent);
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  h3 {
+    font-size: 11.5pt;
+    font-weight: 700;
+    margin: 14px 0 6px;
+  }
+  p { margin-bottom: 8px; }
+  ul, ol { margin: 0 0 8px 22px; }
+  li { margin-bottom: 4px; }
+
+  strong { color: var(--text); }
+  .hl { color: var(--accent); font-weight: 700; }
+
+  /* ── 表格 ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 10pt;
+  }
+  th {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 9.5pt;
+  }
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #FAFAF8; }
+  .metric-num {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 12pt;
+  }
+
+  /* ── 流程示意 ── */
+  .flow {
+    text-align: center;
+    background: #FAFAF8;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px;
+    margin: 12px 0;
+    font-size: 10.5pt;
+    color: var(--text-secondary);
+  }
+  .flow .arrow { color: var(--accent); font-weight: 700; margin: 0 6px; }
+
+  /* ── 决策卡片 ── */
+  .decision {
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+  .decision .q { font-weight: 700; color: var(--accent); }
+
+  /* ── 页脚 ── */
+  .footer {
+    margin-top: 30px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 9pt;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+  <div class="cover">
+    <div class="kicker">Product Case Study</div>
+    <h1>AI 数据分析助手</h1>
+    <div class="tagline">让不懂代码的人，用一句中文提问，就能完成数据分析。</div>
+    <div class="demo-box">
+      <span class="label">🔗 在线体验：</span>
+      <a href="https://ai-data-analysis-assistant-urfcsznj6giwosmjfrfhrx.streamlit.app/">ai-data-analysis-assistant-urfcsznj6giwosmjfrfhrx.streamlit.app</a>
+    </div>
+  </div>
+
+  <section>
+    <h2>一、背景与问题</h2>
+    <p>在中小企业和业务团队里，普遍存在一个矛盾：<strong>数据就在手里，但会分析的人很少。</strong></p>
+    <ul>
+      <li>运营、市场、销售每天接触大量表格数据，却因为不会写 Python / SQL，只能停留在"用 Excel 做简单求和"</li>
+      <li>遇到"各月趋势如何""两个指标有没有相关性""数据里有没有异常值"这类问题，只能<strong>提需求给数据分析师</strong>，排队等待、来回沟通，往往几天后才能拿到结果</li>
+      <li>现成的 BI 工具（Tableau、PowerBI）学习成本高，且需要提前建模，对一线业务人员太重</li>
+    </ul>
+    <p><span class="hl">核心痛点</span>：数据分析的能力被"编程能力"卡住了，导致"从数据到决策"的路径又慢又长。</p>
+  </section>
+
+  <section>
+    <h2>二、目标用户</h2>
+    <table>
+      <tr><th>用户</th><th>特征</th><th>典型诉求</th></tr>
+      <tr><td>一线业务人员</td><td>不会编程、数据分散在 Excel/CSV</td><td>快速看懂自己的业务数据</td></tr>
+      <tr><td>中小企业管理者</td><td>没有专职数据分析师</td><td>低成本获得数据洞察</td></tr>
+      <tr><td>数据分析小白</td><td>有分析需求但无从下手</td><td>有人带着问对问题</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>三、解决方案</h2>
+    <p>用大语言模型（LLM）做"翻译层"，把用户的自然语言需求，自动转成可执行的分析代码，并生成图表和报告：</p>
+    <div class="flow">
+      用户提问（中文）<span class="arrow">→</span>AI 生成分析代码<span class="arrow">→</span>安全沙箱执行<span class="arrow">→</span>图表 / 报告
+    </div>
+    <p>用户<strong>零代码、三步上手</strong>：上传数据 → 输入问题 → 导出报告。</p>
+  </section>
+
+  <section>
+    <h2>四、核心功能</h2>
+    <ol>
+      <li><strong>智能分析对话</strong>：用中文提问，自动生成 6 类图表（柱状 / 折线 / 饼图 / 散点 / 直方 / 热力）</li>
+      <li><strong>数据洞察引擎</strong>：上传后自动完成 <span class="hl">8 类检测</span>（缺失值 / 异常值 / 相关性 / 分布形态 / 类别失衡 / 时间模式 / 重复数据 / 常量列）</li>
+      <li><strong>数据质量评分</strong>：自研 <span class="hl">4 维评分模型</span>（完整性 40 / 一致性 25 / 可用性 25 / 多样性 10），输出 0-100 质量分</li>
+      <li><strong>多表关联分析</strong>：自动检测表之间的关联键（JOIN），支持多表联合分析</li>
+      <li><strong>智能推荐问题</strong>：基于数据特征自动生成个性化推荐问题，解决"不知道问什么"的冷启动</li>
+      <li><strong>一键报告导出</strong>：支持 HTML / Markdown / PDF 三种格式</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>五、产品数据</h2>
+    <table>
+      <tr><th>维度</th><th>数据</th></tr>
+      <tr><td>分析场景覆盖</td><td><span class="metric-num">8</span> 类（排名 / 趋势 / 分布 / 关联 / 异常 / 分组对比 / 汇总 / 数据质量）</td></tr>
+      <tr><td>自动洞察维度</td><td><span class="metric-num">8</span> 类数据质量检测</td></tr>
+      <tr><td>数据接入</td><td><span class="metric-num">5</span> 种格式 × <span class="metric-num">5</span> 种中文编码自动识别</td></tr>
+      <tr><td>输出形式</td><td><span class="metric-num">6</span> 类图表 + <span class="metric-num">3</span> 种报告</td></tr>
+      <tr><td>性能</td><td>百万行数据全维度体检 <span class="metric-num">0.86 秒</span></td></tr>
+      <tr><td>门槛</td><td>从"需会编程"降到 <span class="metric-num">零代码</span></td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>六、典型使用场景</h2>
+    <h3>场景 1：运营经理看月度趋势</h3>
+    <p>小张是运营经理，手里有一份 10 万行的销售明细。以前要等数据分析师排期，现在上传 CSV，问一句"分析各月销售趋势"，几秒后得到趋势折线图，还能一键导出成报告发邮件。</p>
+    <h3>场景 2：市场专员找渠道差异</h3>
+    <p>上传数据后，系统自动识别出"地区"列分布失衡，推荐问题"按地区分组对比销售额差异"。点一下，直接看到各地区对比柱状图——不需要自己知道"该问什么"。</p>
+    <h3>场景 3：数据质量体检</h3>
+    <p>老板丢来一份脏数据，用户不用先手动清洗——上传后自动体检，立刻看到"哪些列缺失严重、哪里有异常值、哪两列相关性过高"，先了解数据再决定怎么分析。</p>
+  </section>
+
+  <section>
+    <h2>七、产品设计思考（关键决策）</h2>
+    <div class="decision">
+      <div class="q">① 为什么分 4 个标签页（数据预览 / 智能分析 / 数据洞察 / 分析报告）？</div>
+      按用户认知路径分层：先"看懂数据" → 再"提问分析" → 参考"自动诊断" → 最后"导出结果"，降低一次性面对的复杂度。
+    </div>
+    <div class="decision">
+      <div class="q">② 为什么做"智能推荐问题"？</div>
+      新用户最大的障碍是"不知道能问什么"。基于数据特征（相关性、异常值、时间列、类别失衡）自动生成推荐问题，把"冷启动"变成"点一下就分析"。
+    </div>
+    <div class="decision">
+      <div class="q">③ 为什么在提问前先做"数据体检"？</div>
+      多数用户分不清"数据有问题"还是"分析有问题"。先给出质量评分和 8 类检测结果，帮用户建立数据质量认知，避免被脏数据误导。
+    </div>
+    <div class="decision">
+      <div class="q">④ 隐私设计</div>
+      数据本地处理、不上传第三方，AI 只发送数据结构信息（列名 / 类型 / 统计量）而非原始数据行——这是面向企业的信任基础。
+    </div>
+  </section>
+
+  <section>
+    <h2>八、数据支撑</h2>
+    <table>
+      <tr><th>数据规模</th><th>加载耗时</th><th>全维度体检耗时</th></tr>
+      <tr><td>1 万行</td><td>0.04s</td><td>0.02s</td></tr>
+      <tr><td>10 万行</td><td>0.09s</td><td>0.08s</td></tr>
+      <tr><td>100 万行</td><td>0.45s</td><td><span class="metric-num">0.86s</span></td></tr>
+    </table>
+    <p style="font-size:9pt;color:var(--text-muted);">数据由 benchmark.py 实测生成，可复现。</p>
+  </section>
+
+  <section>
+    <h2>九、未来规划</h2>
+    <ul>
+      <li>支持连接数据库（MySQL / PostgreSQL）和在线表格</li>
+      <li>增加"追问"式多轮分析（基于上一轮结果继续深入）</li>
+      <li>团队协作与报告分享</li>
+      <li>行业模板（电商、零售、SaaS 等）降低配置成本</li>
+    </ul>
+  </section>
+
+  <div class="footer">AI 数据分析助手 · 产品案例</div>
+
+</body>
+</html>
